@@ -9,7 +9,6 @@
 [![MariaDB 11.2](https://img.shields.io/badge/MariaDB-11.2-003545?style=for-the-badge&logo=mariadb&logoColor=white)](https://mariadb.org/)
 [![Docker Compose](https://img.shields.io/badge/Docker-Compose-2496ED?style=for-the-badge&logo=docker&logoColor=white)](https://www.docker.com/)
 [![n8n Orchestrator](https://img.shields.io/badge/n8n-Workflow_Automation-EA4B71?style=for-the-badge&logo=n8n&logoColor=white)](https://n8n.io/)
-[![Test Suite](https://img.shields.io/badge/Tests-98%20Assertions%20Passing-22c55e?style=for-the-badge)](file:///scratch/test_deep_suite.js)
 
 ---
 
