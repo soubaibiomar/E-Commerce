@@ -1,6 +1,5 @@
 services:
-  # 1. Old PHP shop. Off by default; start it only for the n8n workflow:
-  #    docker compose --profile legacy up -d
+  # 1. Old PHP shop. Off by default, and nothing uses it any more.
   web:
     profiles: ["legacy"]
     build:
@@ -102,7 +101,7 @@ services:
       DATABASE_URL: "mysql://${DB_USERNAME:-shopping_user}:${DB_PASSWORD:-shopping_pass}@db:3306/${DB_DATABASE:-shopping}"
       QDRANT_URL: "http://qdrant:6333"
       OLLAMA_BASE_URL: "${OLLAMA_BASE_URL:-http://host.docker.internal:11434}"
-      OLLAMA_MODEL: "${OLLAMA_MODEL:-qwen3.5:4b}"
+      OLLAMA_MODEL: "${OLLAMA_MODEL:-llama3.2:1b}"
       # Service calls and payment webhooks are refused while these are empty.
       N8N_SERVICE_TOKEN: "${N8N_SERVICE_TOKEN:-}"
       PAYMENT_WEBHOOK_SECRET: "${PAYMENT_WEBHOOK_SECRET:-}"
@@ -119,8 +118,50 @@ services:
     networks:
       - shopping_network
 
+  # 7. n8n: runs the assistant workflow, which calls loop_app and the Ollama on this computer
+  n8n:
+    image: n8nio/n8n:2.36.7
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:${N8N_PORT:-5678}:5678"
+    entrypoint: ["sh", "/zeytech/start.sh"]
+    environment:
+      N8N_ENCRYPTION_KEY: "${N8N_ENCRYPTION_KEY:?Run node scripts/init-env.mjs first}"
+      N8N_SERVICE_TOKEN: "${N8N_SERVICE_TOKEN:?Run node scripts/init-env.mjs first}"
+      OLLAMA_BASE_URL: "${OLLAMA_BASE_URL:-http://host.docker.internal:11434}"
+      OLLAMA_MODEL: "${OLLAMA_MODEL:-llama3.2:1b}"
+      N8N_WEBHOOK_URL: "http://localhost:${N8N_PORT:-5678}/"
+      GENERIC_TIMEZONE: Africa/Casablanca
+      # Only for random session ids in a Code node. Nodes still cannot read the environment.
+      NODE_FUNCTION_ALLOW_BUILTIN: crypto
+      N8N_BLOCK_ENV_ACCESS_IN_NODE: "true"
+      N8N_DIAGNOSTICS_ENABLED: "false"
+      N8N_VERSION_NOTIFICATIONS_ENABLED: "false"
+      N8N_PERSONALIZATION_ENABLED: "false"
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    volumes:
+      - n8n_data:/home/node/.n8n
+      - ./docker/n8n/start.sh:/zeytech/start.sh:ro
+      - ./n8n/zeytech_master_ai_commerce_os.json:/zeytech/workflow.json:ro
+    healthcheck:
+      # /healthz answers before the workflow is active. A call without a token is refused with 403
+      # only once its webhooks exist, and it starts nothing.
+      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:5678/webhook/sale-completed-event',{method:'POST'}).then(r=>process.exit(r.status===403?0:1),()=>process.exit(1))"]
+      interval: 10s
+      timeout: 5s
+      retries: 12
+      start_period: 120s
+    depends_on:
+      loop_app:
+        condition: service_healthy
+    networks:
+      - shopping_network
+
 volumes:
   db_data:
+    driver: local
+  n8n_data:
     driver: local
   redis_data:
     driver: local
