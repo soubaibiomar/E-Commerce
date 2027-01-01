@@ -31,7 +31,6 @@ export async function catalogueQuestion({ query, message }: z.output<typeof ques
         brand: p.brand,
         priceMAD: p.price,
         inStock: p.stock > 0,
-        unitsAvailable: p.stock,
         specs: Object.fromEntries(details.find((d) => d?.id === p.id)?.specs ?? []),
       })),
     },

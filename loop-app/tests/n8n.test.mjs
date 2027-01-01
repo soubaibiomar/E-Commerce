@@ -116,7 +116,7 @@ test('catalogue: three languages, real prices, and a sold-out product', async ()
     assert.ok(!JSON.stringify(body).includes('cost'), 'cost price stays inside');
   }
   const soldOut = (await post('catalog', { message: 'Is the Nintendo Switch OLED Mario Red available?' })).body.products.find((p) => p.id === 36);
-  assert.deepEqual([soldOut.inStock, soldOut.unitsAvailable], [false, 0]);
+  assert.equal(soldOut.inStock, false);
   // A useless query from the model falls back to what the customer wrote.
   assert.equal((await post('catalog', { query: 'product', message: 'How much is the PlayStation 5?' })).body.kind, 'products');
 });
