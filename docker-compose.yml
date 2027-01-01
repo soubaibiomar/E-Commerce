@@ -101,10 +101,14 @@ services:
     environment:
       DATABASE_URL: "mysql://${DB_USERNAME:-shopping_user}:${DB_PASSWORD:-shopping_pass}@db:3306/${DB_DATABASE:-shopping}"
       QDRANT_URL: "http://qdrant:6333"
-      OLLAMA_BASE_URL: "http://host.docker.internal:11434"
-      OLLAMA_MODEL: "llama3.2:1b"
-      N8N_CHAT_WEBHOOK_URL: "http://host.docker.internal:5678/webhook/loop-engineering-ai"
-      N8N_SPEC_GENERATOR_WEBHOOK_URL: "http://host.docker.internal:5678/webhook/loop-spec-gen"
+      OLLAMA_BASE_URL: "${OLLAMA_BASE_URL:-http://host.docker.internal:11434}"
+      OLLAMA_MODEL: "${OLLAMA_MODEL:-qwen3.5:4b}"
+      # Service calls and payment webhooks are refused while these are empty.
+      N8N_SERVICE_TOKEN: "${N8N_SERVICE_TOKEN:-}"
+      PAYMENT_WEBHOOK_SECRET: "${PAYMENT_WEBHOOK_SECRET:-}"
+      LLM_DAILY_REQUEST_LIMIT: "${LLM_DAILY_REQUEST_LIMIT:-500}"
+      LLM_DAILY_BUDGET_USD: "${LLM_DAILY_BUDGET_USD:-25}"
+      LLM_COST_PER_1K_TOKENS_USD: "${LLM_COST_PER_1K_TOKENS_USD:-0}"
       # Staff cookies need HTTPS unless this is false. Keep false for http://localhost only.
       COOKIE_SECURE: "${COOKIE_SECURE:-false}"
     extra_hosts:

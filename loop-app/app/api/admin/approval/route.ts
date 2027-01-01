@@ -1,13 +1,14 @@
 import { denyUnlessStaff, getStaff } from '@/lib/auth/staff';
 import { NextResponse } from 'next/server';
 import { HumanApprovalService } from '@/lib/agents/productionSupervisor';
+import { listRefundRequests } from '@/lib/shop/exceptions';
 
 export async function GET() {
   const denied = await denyUnlessStaff(['manager', 'admin']);
   if (denied) return denied;
 
   const pending = HumanApprovalService.getPending();
-  return NextResponse.json({ success: true, pendingRequests: pending });
+  return NextResponse.json({ success: true, pendingRequests: pending, refundRequests: await listRefundRequests() });
 }
 
 export async function POST(request: Request) {

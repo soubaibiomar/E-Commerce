@@ -12,7 +12,7 @@ export async function PATCH(req: Request, { params }: { params: Promise<{ id: st
   if (denied) return denied;
   const id = Number((await params).id);
   if (!parsed.success || !Number.isInteger(id)) return fail(422, 'INVALID', 'Unknown order step.');
-  const result = await moveOrder(id, parsed.data.status, (await getStaff())!);
+  const result = await moveOrder(id, parsed.data.status, (await getStaff())!.email);
   if (result === 'missing') return fail(404, 'NOT_FOUND', 'No such order.');
   if (result === 'conflict') return fail(409, 'CONFLICT', 'This order already moved on. Refresh the page.');
   return NextResponse.json({ ok: true });
