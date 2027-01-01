@@ -15,7 +15,7 @@
 
 ## 📑 Overview
 
-**ZeyTech AI Commerce OS** is a production-grade, multi-agent autonomous enterprise commerce platform tailored for high-throughput retail operations in the Moroccan and North African markets (headquartered at **Casablanca Central Hub-A1**).
+**ZeyTech AI Commerce OS** is a personal prototype of an online shop for the Moroccan market, where AI agents help with sales, stock and support, and staff keep the final say. It modernises an existing PHP shop, runs locally, and uses a fictional brand and sample products. It is not a production system.
 
 The architecture bridges **agentic AI orchestration (via a 51-node n8n engine)** with a **high-reliability transactional PHP 8.2 / MariaDB backend**, an **interactive customer storefront with a 3D WebGL product studio**, and a **real-time Human-in-the-Loop (HITL) Merchant Operations Console**.
 
