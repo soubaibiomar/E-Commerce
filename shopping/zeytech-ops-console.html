@@ -910,7 +910,7 @@ function fillChatSnippet(text) {
 function loadChatHistory(ticketId) {
     var container = document.getElementById('chatThreadContainer');
     
-    fetch('api-chat-history.php?ticketId=' + ticketId)
+    fetch('api-chat-history.php?ticketId=' + ticketId, { headers: { 'Authorization': 'Bearer ' + staffToken } })
         .then(res => res.json())
         .then(data => {
             if (!data.success || !data.messages || data.messages.length === 0) {

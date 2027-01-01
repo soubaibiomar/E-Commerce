@@ -1,8 +1,12 @@
+import { denyUnlessStaff } from '@/lib/auth/staff';
 import { NextResponse } from 'next/server';
 import { ToolRouter } from '@/lib/agents/commerceEngine';
 import { eventBus } from '@/lib/events/eventBus';
 
 export async function POST() {
+  const denied = await denyUnlessStaff();
+  if (denied) return denied;
+
   try {
     const kpiRes = await ToolRouter.getRevenueAnalytics();
     const invRes = await ToolRouter.checkInventory();

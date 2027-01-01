@@ -1,12 +1,19 @@
+import { denyUnlessStaff, getStaff } from '@/lib/auth/staff';
 import { NextResponse } from 'next/server';
 import { HumanApprovalService } from '@/lib/agents/productionSupervisor';
 
 export async function GET() {
+  const denied = await denyUnlessStaff(['manager', 'admin']);
+  if (denied) return denied;
+
   const pending = HumanApprovalService.getPending();
   return NextResponse.json({ success: true, pendingRequests: pending });
 }
 
 export async function POST(request: Request) {
+  const denied = await denyUnlessStaff(['manager', 'admin']);
+  if (denied) return denied;
+
   try {
     const body = await request.json();
     const action = body.action || 'CHECK_RISK'; // 'CHECK_RISK' | 'CREATE' | 'APPROVE'
@@ -28,7 +35,7 @@ export async function POST(request: Request) {
     }
 
     if (action === 'APPROVE') {
-      const approved = HumanApprovalService.approve(body.requestId, body.adminIdentifier || 'ADMIN_TELEGRAM');
+      const approved = HumanApprovalService.approve(body.requestId, (await getStaff())!.email);
       return NextResponse.json({ success: true, approvedRequest: approved });
     }
 

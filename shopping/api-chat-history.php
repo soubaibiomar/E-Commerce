@@ -7,7 +7,6 @@
 
 error_reporting(0);
 header('Content-Type: application/json; charset=utf-8');
-header('Access-Control-Allow-Origin: *');
 header('Access-Control-Allow-Methods: GET, OPTIONS');
 header('Access-Control-Allow-Headers: Content-Type, Authorization');
 
@@ -17,6 +16,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'OPTIONS') {
 }
 
 include_once(__DIR__ . '/includes/config.php');
+require_once(__DIR__ . '/includes/auth_helper.php');
+require_staff_auth();
 
 $ticketId = intval($_GET['ticketId'] ?? 0);
 $sessionId = trim($_GET['sessionId'] ?? '');

@@ -1,9 +1,13 @@
+import { denyUnlessStaff } from '@/lib/auth/staff';
 import { NextRequest, NextResponse } from 'next/server';
 import { prisma } from '@/lib/prisma';
 import { eventBus } from '@/lib/events/eventBus';
 
 // GET: Inventory levels and warehouse locations
 export async function GET(req: NextRequest) {
+  const denied = await denyUnlessStaff(['manager', 'admin']);
+  if (denied) return denied;
+
   try {
     const { searchParams } = new URL(req.url);
     const productId = searchParams.get('productId');
@@ -57,6 +61,9 @@ export async function GET(req: NextRequest) {
 
 // POST: Reserve or adjust inventory stock
 export async function POST(req: NextRequest) {
+  const denied = await denyUnlessStaff(['manager', 'admin']);
+  if (denied) return denied;
+
   try {
     const { productId, quantity = 1, action = 'RESERVE' } = await req.json();
 

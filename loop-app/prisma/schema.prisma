@@ -1,6 +1,5 @@
 datasource db {
   provider = "mysql"
-  url      = env("DATABASE_URL")
 }
 
 generator client {
@@ -68,6 +67,7 @@ model Product {
   reviews                    ProductReview[]
   orderItems                 OrderItem[]
   wishlists                  Wishlist[]
+  inventory                  Inventory?
 
   @@index([category])
   @@index([subCategory])
@@ -129,13 +129,51 @@ model Order {
   orderDate      DateTime?            @default(now())
   shippingCity   String?              @db.VarChar(100)
   trackingNumber String?              @db.VarChar(100)
+  customerId     Int?                 @map("customer_id")
+  /// Lifecycle used by the PHP services: pending, confirmed, shipped, cancelled...
+  status         OrderLifecycle?      @default(pending)
+  shippingAddress String?             @db.VarChar(500)
+  idempotencyKey String?              @unique @db.VarChar(64)
 
   user           User?                @relation(fields: [userId], references: [id])
+  customer       Customer?            @relation(fields: [customerId], references: [id])
   items          OrderItem[]
   payments       PaymentTransaction[]
 
   @@index([userId])
+  @@index([customerId])
   @@map("orders")
+}
+
+enum OrderLifecycle {
+  pending
+  confirmed
+  shipped
+  partially_shipped
+  cancelled
+  refunded
+  pending_refund
+}
+
+model Customer {
+  id         Int       @id @default(autoincrement())
+  phone      String?   @db.VarChar(32)
+  email      String?   @db.VarChar(255)
+  name       String?   @db.VarChar(255)
+  verifiedAt DateTime? @map("verified_at") @db.Timestamp(0)
+  orders     Order[]
+
+  @@map("customers")
+}
+
+model Inventory {
+  productId    Int     @id @map("product_id")
+  availableQty Int     @default(100) @map("available_qty")
+  reservedQty  Int     @default(0) @map("reserved_qty")
+  soldQty      Int     @default(0) @map("sold_qty")
+  product      Product @relation(fields: [productId], references: [id])
+
+  @@map("inventory")
 }
 
 model OrderItem {

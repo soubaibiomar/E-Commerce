@@ -88,12 +88,19 @@ if (preg_match('/(order|track|where is my order|فين وصل|الطلب|command
         $orderIdMatch = intval($matches[1]);
     }
 
+    // An order is shown only to the phone or email verified by one-time code.
     $order = null;
-    if ($orderIdMatch) {
-        $order = db_fetch_one("SELECT * FROM orders WHERE id = ? LIMIT 1", [$orderIdMatch], "i");
-    }
-    if (!$order) {
-        $order = db_fetch_one("SELECT * FROM orders ORDER BY id DESC LIMIT 1");
+    $authToken = trim($input['authToken'] ?? '');
+    if ($orderIdMatch && $authToken !== '') {
+        $order = db_fetch_one(
+            "SELECT o.* FROM orders o
+             JOIN customers c ON c.id = o.customer_id
+             JOIN otp_challenges v ON v.customer_identifier IN (c.phone, c.email)
+             WHERE o.id = ? AND v.auth_token = ? AND v.verified_at IS NOT NULL AND v.expires_at > NOW()
+             LIMIT 1",
+            [$orderIdMatch, $authToken],
+            "is"
+        );
     }
 
     if ($order) {

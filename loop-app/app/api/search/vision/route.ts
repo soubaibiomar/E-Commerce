@@ -1,8 +1,12 @@
+import { denyUnlessStaff } from '@/lib/auth/staff';
 import { NextRequest, NextResponse } from 'next/server';
 import { prisma } from '@/lib/prisma';
 import { vectorStore } from '@/lib/ai/vectorStore';
 
 export async function POST(req: NextRequest) {
+  const denied = await denyUnlessStaff();
+  if (denied) return denied;
+
   try {
     const { imageBase64, imageDescription = 'Flagship Tech Device' } = await req.json();
 

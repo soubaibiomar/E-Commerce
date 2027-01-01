@@ -1,6 +1,10 @@
+import { denyUnlessStaff } from '@/lib/auth/staff';
 import { NextRequest, NextResponse } from 'next/server';
 
 export async function POST(req: NextRequest) {
+  const denied = await denyUnlessStaff();
+  if (denied) return denied;
+
   try {
     const { productName, category, brand, keyPoints } = await req.json();
 

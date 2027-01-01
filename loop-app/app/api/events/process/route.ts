@@ -1,7 +1,11 @@
+import { denyUnlessStaff } from '@/lib/auth/staff';
 import { NextResponse } from 'next/server';
 import { ProductionAISupervisor } from '@/lib/agents/productionSupervisor';
 
 export async function POST(request: Request) {
+  const denied = await denyUnlessStaff(['manager', 'admin']);
+  if (denied) return denied;
+
   try {
     const body = await request.json();
     const eventId = body.eventId || `EVT-${Date.now()}-${Math.random().toString(36).substring(2, 6)}`;

@@ -1,7 +1,11 @@
+import { denyUnlessStaff } from '@/lib/auth/staff';
 import { NextResponse } from 'next/server';
 import { CommerceMultiAgentSupervisor } from '@/lib/agents/commerceEngine';
 
 export async function POST(request: Request) {
+  const denied = await denyUnlessStaff();
+  if (denied) return denied;
+
   try {
     const body = await request.json();
     const message = body.message || 'What happened to sales today?';

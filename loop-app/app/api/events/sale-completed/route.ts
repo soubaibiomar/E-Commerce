@@ -1,8 +1,12 @@
+import { denyUnlessStaff } from '@/lib/auth/staff';
 import { NextResponse } from 'next/server';
 import { RemoteAdminEngine, SaleCompletedPayload } from '@/lib/agents/remoteAdminEngine';
 import { eventBus } from '@/lib/events/eventBus';
 
 export async function POST(request: Request) {
+  const denied = await denyUnlessStaff(['manager', 'admin']);
+  if (denied) return denied;
+
   try {
     const body = await request.json();
 

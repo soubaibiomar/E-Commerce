@@ -41,12 +41,9 @@ try {
         if ($challenge) {
             // Check matching identifier
             $idVal = $challenge['customer_identifier'];
-            if ($idVal === $order['custPhone'] || $idVal === $order['custEmail'] || $challenge['customer_identifier'] === strval($order['customer_id'])) {
-                $isAuthorized = true;
-            } else {
-                // If order has no customer record or match verified
-                $isAuthorized = true;
-            }
+            // A verified code only opens orders that belong to the verified phone or email.
+            $owners = array_filter([$order['custPhone'] ?? null, $order['custEmail'] ?? null]);
+            $isAuthorized = in_array($idVal, $owners, true);
         }
     }
 

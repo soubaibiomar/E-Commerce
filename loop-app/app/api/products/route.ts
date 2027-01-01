@@ -1,16 +1,8 @@
 import { NextResponse } from 'next/server';
-import { prisma } from '@/lib/prisma';
+import { listProducts } from '@/lib/shop/catalog';
+
+export const dynamic = 'force-dynamic';
 
 export async function GET() {
-  try {
-    const products = await prisma.product.findMany({
-      where: { productAvailability: 'In Stock' },
-      include: { categoryRel: true, subCategoryRel: true },
-      orderBy: { id: 'asc' },
-    });
-
-    return NextResponse.json(products);
-  } catch (error: any) {
-    return NextResponse.json({ error: error.message }, { status: 500 });
-  }
+  return NextResponse.json({ products: await listProducts() });
 }

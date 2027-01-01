@@ -1,9 +1,13 @@
+import { denyUnlessStaff } from '@/lib/auth/staff';
 import { NextRequest, NextResponse } from 'next/server';
 import { prisma } from '@/lib/prisma';
 import { executeMultiAgent } from '@/lib/agents/supervisor';
 import { eventBus } from '@/lib/events/eventBus';
 
 export async function POST(req: NextRequest) {
+  const denied = await denyUnlessStaff();
+  if (denied) return denied;
+
   try {
     const { message, productId, currency = 'USD' } = await req.json();
 
