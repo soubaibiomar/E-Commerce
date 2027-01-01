@@ -6,7 +6,6 @@ services:
     build:
       context: .
       dockerfile: Dockerfile
-    container_name: shopping_web
     restart: unless-stopped
     ports:
       - "127.0.0.1:${WEB_PORT:-8085}:80"
@@ -29,7 +28,6 @@ services:
     build:
       context: .
       dockerfile: docker/db/Dockerfile
-    container_name: shopping_db
     restart: unless-stopped
     ports:
       - "127.0.0.1:${DB_PORT:-3308}:3306"
@@ -52,7 +50,6 @@ services:
   # 3. phpMyAdmin Database GUI
   phpmyadmin:
     image: phpmyadmin:latest
-    container_name: shopping_pma
     profiles: ["tools"]
     restart: unless-stopped
     ports:
@@ -72,7 +69,6 @@ services:
   # 4. Redis Cache & BullMQ Event Queue
   redis:
     image: redis:7-alpine
-    container_name: loop_redis
     profiles: ["legacy"]
     restart: unless-stopped
     ports:
@@ -85,7 +81,6 @@ services:
   # 5. Qdrant Vector Database
   qdrant:
     image: qdrant/qdrant:v1.11.3
-    container_name: loop_qdrant
     profiles: ["legacy"]
     restart: unless-stopped
     ports:
@@ -100,10 +95,9 @@ services:
     build:
       context: ./loop-app
       dockerfile: Dockerfile
-    container_name: loop_app
     restart: unless-stopped
     ports:
-      - "${SHOP_PORT:-3000}:3000"
+      - "127.0.0.1:${SHOP_PORT:-3000}:3000"
     environment:
       DATABASE_URL: "mysql://${DB_USERNAME:-shopping_user}:${DB_PASSWORD:-shopping_pass}@db:3306/${DB_DATABASE:-shopping}"
       QDRANT_URL: "http://qdrant:6333"
@@ -131,5 +125,4 @@ volumes:
 
 networks:
   shopping_network:
-    name: shopping_network
     driver: bridge
