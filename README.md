@@ -28,7 +28,7 @@ docker compose up -d --build --wait
 
 Open <http://localhost:3000>. The first start takes a few minutes while the database is filled. If a port is taken, change it in `.env` and run the command again.
 
-If you ran an older version of this project, its database volume is missing newer columns. Either apply `sql/migrate_storefront.sql` to it, or start again with `docker compose down -v` (**this deletes the local database**).
+If you ran an older version of this project, its database volume is missing newer columns. Either apply `sql/migrate_storefront.sql` and then `sql/migrate_delivery.sql` to it (both are safe to repeat), or start again with `docker compose down -v` (**this deletes the local database**).
 
 | Address | What | Start with |
 |---|---|---|
@@ -54,8 +54,10 @@ The sample staff accounts and their passwords are in `sql/migrate_auth_and_ops.s
 
 ## What works
 
-- **Shopping:** product wall with camera zoom, setup builder, search, filters, sorting, comparison of up to three products, product pages, saved bag.
-- **Ordering:** cash on delivery. The server sets every price, stock is reserved in one transaction, and a repeated click cannot create a second order.
+- **Shopping:** product wall with camera zoom, setup builder, filters, sorting, comparison of up to three products, saved bag. "See all products" on the first screen skips the wall.
+- **Search:** suggestions while typing, small spelling mistakes, and common French, Arabic and Darija words. Returning from a product restores the filters and the place in the list.
+- **Product pages:** labels on the photo, a drawing at real scale beside a bank card when the sheet lists dimensions, and the delivery fee and estimated dates.
+- **Ordering:** cash on delivery. The server sets every price and the delivery fee, and refuses an order that was shown another fee. Stock is reserved in one transaction, and a repeated click cannot create a second order.
 - **Following an order:** needs both the order number and the phone used to order.
 - **Staff:** sign-in with roles, and order steps (confirm, ship, cancel) that move the stock.
 - **Assistant on the site:** answers on price and stock in Darija, French and English from catalogue rows. It uses rules, not a language model.
@@ -73,6 +75,7 @@ The sample staff accounts and their passwords are in `sql/migrate_auth_and_ops.s
 - In n8n, messages without a `sessionId` share one limit of 20 a minute, because n8n cannot tell visitors apart.
 - The shop's rate limiter lives in memory, so it protects a single server process.
 - Interface in English only.
+- Delivery zones, fees, times, returns, warranty and the contact address are sample content. They are all in `loop-app/lib/shop/delivery.ts`; the site labels them as a demo until `demo` is `false`.
 
 ## How it is built
 
@@ -102,12 +105,16 @@ With the shop running:
 cd loop-app
 npm ci
 npm run typecheck
+npm run test:unit                         # search, zones, dimensions; needs no server
 BASE_URL=http://localhost:3000 npm test   # shop
+BASE_URL=http://localhost:3000 BROWSER=chrome npm run test:browser   # also firefox, webkit
 npm run test:n8n                          # service endpoints
 npm run test:workflow                     # n8n webhooks and the language model
 ```
 
-The last two read ports and secrets from `.env`. The tests place orders, move stock and change usage counters, and expect untouched sample stock. To keep your own data out of it, copy `.env` to `test.env`, give it other ports, and start a second stack with its own volumes:
+`test:browser` uses your installed Chrome. For the other two engines, run `npx playwright-core install firefox webkit` once. WebKit on a computer is close to Safari, but it is not a real iPhone.
+
+`test:n8n` and `test:workflow` read ports and secrets from `.env`. The tests place orders, move stock and change usage counters, and expect untouched sample stock. To keep your own data out of it, copy `.env` to `test.env`, give it other ports, and start a second stack with its own volumes:
 
 ```bash
 docker compose -p zeytech_test --env-file test.env up -d --build --wait

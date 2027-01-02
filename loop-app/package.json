@@ -9,6 +9,8 @@
     "prisma:generate": "prisma generate",
     "prebuild": "prisma generate",
     "test": "node --test tests/shop.test.mjs",
+    "test:unit": "node --no-warnings --test tests/search.test.mjs",
+    "test:browser": "node --test tests/browser.test.mjs",
     "test:n8n": "node --env-file=../.env --test tests/n8n.test.mjs",
     "test:workflow": "node --env-file=../.env --test tests/workflow.test.mjs",
     "typecheck": "prisma generate && next typegen && tsc --noEmit"
@@ -34,7 +36,9 @@
     "@types/react": "^19.3.4",
     "@types/react-dom": "^19.3.0",
     "autoprefixer": "^10.4.20",
+    "axe-core": "4.14.1",
     "mariadb": "^3.5.4",
+    "playwright-core": "1.66.0",
     "postcss": "^8.4.41",
     "prisma": "^7.10.1",
     "tailwindcss": "^3.4.9",
