@@ -206,7 +206,7 @@ export function BagProvider({ children }: { children: React.ReactNode }) {
             closePanel();
           }}
         >
-          <span className="th" aria-hidden="true" style={{ background: look.color, color: look.light ? '#0a1530' : '#fff' }}>{look.image ? <img src={look.small} alt="" /> : look.word}</span>
+          <span className="th" aria-hidden="true" style={{ background: look.color, color: look.light ? '#0a1530' : '#fff' }}>{look.image ? <img src={look.small} className={look.full ? 'full' : undefined} alt="" /> : look.word}</span>
           <div className="what">
             <b>{shown.length > 1 ? `${shown.length} products added` : first.name}</b>
             {shown.length > 1

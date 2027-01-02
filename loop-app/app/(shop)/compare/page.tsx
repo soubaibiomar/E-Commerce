@@ -21,7 +21,7 @@ export default async function ComparePage({ searchParams }: { searchParams: Prom
       ) : (
         <div className="ctable" tabIndex={0} role="region" aria-label="Comparison table">
           <table>
-            <thead><tr><td />{products.map((p) => { const l = lookFor(p.id, p.category); return <th scope="col" key={p.id}>{l.image && <img src={l.image} alt="" />}<Link href={`/products/${p.id}`} style={{ color: 'inherit' }}>{p.name}</Link></th>; })}</tr></thead>
+            <thead><tr><td />{products.map((p) => { const l = lookFor(p.id, p.category); return <th scope="col" key={p.id}>{l.image && <img src={l.image} className={l.full ? 'full' : undefined} alt="" />}<Link href={`/products/${p.id}`} style={{ color: 'inherit' }}>{p.name}</Link></th>; })}</tr></thead>
             <tbody>
               <tr><th scope="row">Price</th>{products.map((p) => <td key={p.id}><b>{mad(p.price)}</b></td>)}</tr>
               <tr><th scope="row">Stock</th>{products.map((p) => <td key={p.id}>{p.stock ? 'In stock' : 'Sold out'}</td>)}</tr>

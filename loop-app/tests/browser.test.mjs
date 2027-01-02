@@ -248,7 +248,7 @@ test(`${NAME}: an unknown search offers products and categories`, async () => {
 test(`${NAME}: no overflow and no cut names from 320 to 1920, and at 200% zoom`, async () => {
   // 200% zoom gives the page half the width with twice the pixels.
   for (const [width, height, scale] of [[320, 640, 1], [390, 844, 1], [768, 1024, 1], [1440, 900, 1], [1920, 1080, 1], [720, 450, 2]]) {
-    for (const path of ['/', '/products/10', '/products/19', '/products/29', '/products/30', '/checkout', '/orders', '/compare?ids=10,12,14']) {
+    for (const path of ['/', '/products/10', '/products/19', '/products/23', '/products/29', '/products/30', '/products/38', '/checkout', '/credits', '/orders', '/compare?ids=10,12,14']) {
       const { page, done } = await visit(path, { width, height, scale });
       const check = async (where) => {
         const bad = await page.evaluate(() => {
@@ -284,9 +284,25 @@ test(`${NAME}: no overflow and no cut names from 320 to 1920, and at 200% zoom`,
   }
 });
 
+test(`${NAME}: photos by other people load and name their author and licence`, async () => {
+  for (const [id, author, licence, note] of [[23, 'Hajoon0102', 'CC BY-SA 4.0', /USB-C case/], [38, 'Solomon203', 'CC BY-SA 4.0', /pink/], [41, 'Sonson2', 'CC0 1.0', /./], [43, 'Pangalau', 'CC BY-SA 4.0', /another strap/]]) {
+    const { page, done } = await visit(`/products/${id}`);
+    if (id === 43) await page.getByRole('button', { name: 'On a stand' }).click();
+    await page.waitForFunction(() => document.querySelector('.shot img')?.naturalWidth > 500);
+    const text = await page.locator('.phnote').innerText();
+    assert.ok(text.includes(author) && text.includes(licence) && note.test(text), text);
+    await page.goto(`${BASE}/credits`, { waitUntil: 'networkidle' });
+    const entry = page.locator('.credits li', { hasText: author });
+    assert.match(await entry.innerText(), new RegExp(licence));
+    assert.match(await entry.locator('h2 a').getAttribute('href'), /^https:\/\/commons\.wikimedia\.org\/wiki\/File:/);
+    assert.ok(await page.evaluate(() => [...document.querySelectorAll('.credits img')].every((i) => i.naturalWidth > 0)));
+    await done();
+  }
+});
+
 test(`${NAME}: no serious accessibility problem`, async () => {
   for (const width of [1440, 390]) {
-    for (const path of ['/', '/products/10', '/products/19', '/products/30', '/checkout', '/orders', '/compare?ids=10,12', '/staff/login']) {
+    for (const path of ['/', '/products/10', '/products/19', '/products/23', '/products/30', '/products/38', '/products/41', '/checkout', '/orders', '/compare?ids=10,38', '/credits', '/staff/login']) {
       const { page, done } = await visit(path, { width, reduced: true });
       const scan = async (where) => {
         await page.evaluate(AXE);

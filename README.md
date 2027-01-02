@@ -70,7 +70,7 @@ The sample staff accounts and their passwords are in `sql/migrate_auth_and_ops.s
 - No message sending (WhatsApp, Telegram, SMS, e-mail). The n8n nodes for them report `NOT_SENT`.
 - Refund requests wait in `ops_approval_queue`. Managers can read them at `/api/admin/approval`; there is no screen to approve them yet.
 - The escalation and telemetry staff pages show sample data.
-- Only six products have photos. The others show their category word.
+- Only nine products have photos. The others show their category word. Four photos come from Wikimedia Commons; `loop-app/lib/shop/credits.ts` holds their authors and licences, shown at `/credits`. Keep an entry there for every photo by someone else.
 - Token use of the model is an estimate, because n8n does not pass on the real count. The daily request limit is exact.
 - In n8n, messages without a `sessionId` share one limit of 20 a minute, because n8n cannot tell visitors apart.
 - The shop's rate limiter lives in memory, so it protects a single server process.

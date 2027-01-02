@@ -36,6 +36,7 @@ export default function ShopLayout({ children }: { children: React.ReactNode }) 
               <a href="/#catalogue">Catalogue</a>
               <a href="/orders">Follow an order</a>
               <a href={`mailto:${TERMS.email}`}>Contact</a>
+              <a href="/credits">Photo credits</a>
               <a href="/staff/login">Staff</a>
             </nav>
           </div>
