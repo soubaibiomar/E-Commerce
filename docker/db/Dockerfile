@@ -13,3 +13,4 @@ COPY sql/migrate_fraud_and_forecasting.sql   /docker-entrypoint-initdb.d/09-frau
 COPY sql/migrate_shipping.sql                /docker-entrypoint-initdb.d/10-shipping.sql
 COPY sql/seed_catalog_48_products.sql        /docker-entrypoint-initdb.d/11-catalogue.sql
 COPY sql/migrate_storefront.sql              /docker-entrypoint-initdb.d/12-storefront.sql
+COPY sql/migrate_delivery.sql                /docker-entrypoint-initdb.d/13-delivery.sql

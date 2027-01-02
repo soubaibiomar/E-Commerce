@@ -154,3 +154,30 @@ test('pages answer, and unknown ones are real 404s', async () => {
   assert.equal(r.headers.get('x-powered-by'), null);
   assert.match(r.headers.get('content-security-policy'), /frame-ancestors 'none'/);
 });
+
+test('the server adds the delivery fee for the city', async () => {
+  const price = (await products()).get(28).price;
+  for (const [city, fee] of [['Casablanca', 0], ['CASA, Maarif', 0], ['الدار البيضاء', 0], ['Rabat', 45], ['Marrakech', 45]]) {
+    const r = await place({ city, address: '12 زنقة الاختبار' });
+    assert.equal(r.status, 201, city);
+    const body = await r.json();
+    assert.deepEqual([body.total, body.deliveryFee], [price + fee, fee], city);
+  }
+});
+
+test('a changed delivery fee is refused and nothing is reserved', async () => {
+  const before = (await products()).get(28).stock;
+  for (const [city, deliveryFee, real] of [['Rabat', 0, 45], ['Rabat', 1, 45], ['Casablanca', 45, 0]]) {
+    const r = await place({ city, deliveryFee });
+    assert.equal(r.status, 409, `${city} ${deliveryFee}`);
+    const { error } = await r.json();
+    assert.deepEqual([error.code, error.deliveryFee], ['DELIVERY_CHANGED', real]);
+  }
+  for (const deliveryFee of [-45, '0', null]) assert.equal((await place({ city: 'Rabat', deliveryFee })).status, 422, String(deliveryFee));
+  assert.equal((await products()).get(28).stock, before);
+  const ok = await place({ city: 'Rabat', deliveryFee: 45 });
+  assert.equal(ok.status, 201);
+  const { orderNumber, total } = await ok.json();
+  const found = await (await call('/api/orders/lookup', { method: 'POST', body: { orderNumber, phone: '0612345678' } })).json();
+  assert.deepEqual([found.total, found.deliveryFee], [total, 45]);
+});

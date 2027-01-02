@@ -43,7 +43,7 @@ export async function settlePayment(raw: Buffer, signature: string): Promise<Rep
     await tx.$queryRaw`SELECT id FROM orders WHERE orderNumber = ${event.orderNumber} FOR UPDATE`;
     const order = await tx.order.findUnique({
       where: { orderNumber: event.orderNumber },
-      select: { id: true, status: true, paymentStatus: true, totalAmount: true, currency: true, customer: { select: { name: true } }, items: { select: { quantity: true, unitPrice: true } } },
+      select: { id: true, status: true, paymentStatus: true, totalAmount: true, deliveryFee: true, currency: true, customer: { select: { name: true } }, items: { select: { quantity: true, unitPrice: true } } },
     });
     if (!order) return error(404, 'UNKNOWN_ORDER', 'No such order.');
 
@@ -51,7 +51,7 @@ export async function settlePayment(raw: Buffer, signature: string): Promise<Rep
     if (seen) return seen.order_id === order.id ? { body: { verified: true, duplicate: true } } : error(409, 'EVENT_REUSED', 'This event belongs to another order.');
 
     // Checked before anything is stored, so a wrong amount leaves no trace on the order.
-    const due = order.items.length ? order.items.reduce((sum, i) => sum + i.unitPrice * i.quantity, 0) : (order.totalAmount ?? 0);
+    const due = order.items.length ? order.items.reduce((sum, i) => sum + i.unitPrice * i.quantity, order.deliveryFee) : (order.totalAmount ?? 0);
     if (event.currency !== order.currency || Math.round(event.amount * 100) !== Math.round(due * 100)) {
       return error(422, 'AMOUNT_MISMATCH', 'The amount or currency differs from the order.');
     }

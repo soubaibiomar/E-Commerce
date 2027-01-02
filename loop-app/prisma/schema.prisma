@@ -133,6 +133,8 @@ model Order {
   /// Lifecycle used by the PHP services: pending, confirmed, shipped, cancelled...
   status         OrderLifecycle?      @default(pending)
   shippingAddress String?             @db.VarChar(500)
+  /// Included in totalAmount.
+  deliveryFee    Float                @default(0)
   idempotencyKey String?              @unique @db.VarChar(64)
 
   user           User?                @relation(fields: [userId], references: [id])

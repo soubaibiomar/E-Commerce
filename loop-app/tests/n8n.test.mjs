@@ -218,6 +218,18 @@ test('payment: bad signature, wrong amount, wrong currency and unknown order cha
   assert.equal((await pay(event)).status, 200, 'the correct event still works afterwards');
 });
 
+test('payment: the delivery fee is part of the amount due', async () => {
+  const r = await fetch(`${BASE}/api/checkout`, {
+    method: 'POST',
+    headers: { 'content-type': 'application/json', 'x-forwarded-for': `10.9.${randomInt(250)}.${randomInt(250)}` },
+    body: JSON.stringify({ idempotencyKey: randomUUID(), name: 'Test Client', phone: PHONE, city: 'Rabat', address: '12 rue du Test', items: [{ id: 28, quantity: 1 }] }),
+  });
+  const mine = await r.json();
+  assert.equal(mine.deliveryFee, 45);
+  assert.equal((await pay(payment(mine, { amount: mine.total - 45 }))).body.error.code, 'AMOUNT_MISMATCH');
+  assert.equal((await pay(payment(mine))).status, 200);
+});
+
 test('payment after a cancellation is recorded and a refund is queued', async () => {
   const mine = await place();
   await exception('cancel_order', mine.orderNumber);

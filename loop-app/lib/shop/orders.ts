@@ -2,6 +2,7 @@ import 'server-only';
 import { randomInt } from 'node:crypto';
 import { z } from 'zod';
 import { prisma } from '@/lib/prisma';
+import { zoneForCity } from './delivery';
 
 /** 0612345678, 06 12 34 56 78 and +212612345678 all become +212612345678. */
 export function normalizePhone(input: string): string | null {
@@ -29,12 +30,20 @@ export const checkoutSchema = z.object({
     .array(z.object({ id: z.number().int().positive(), quantity: z.number().int().min(1).max(10) }))
     .min(1, 'Your bag is empty.')
     .max(30),
+  /** The fee the customer saw. Never used as the price: an order whose fee differs from ours is refused. */
+  deliveryFee: z.number().min(0).optional(),
 });
 export const lookupSchema = z.object({ orderNumber: z.string().trim().toUpperCase().min(5).max(40), phone });
 
 export class CheckoutError extends Error {
   constructor(readonly code: 'OUT_OF_STOCK' | 'UNKNOWN_PRODUCT', readonly productId: number) {
     super(code);
+  }
+}
+
+export class DeliveryFeeError extends Error {
+  constructor(readonly fee: number) {
+    super('DELIVERY_CHANGED');
   }
 }
 
@@ -51,10 +60,13 @@ export async function placeOrder(input: z.output<typeof checkoutSchema>) {
   const replay = () =>
     prisma.order.findUnique({
       where: { idempotencyKey: input.idempotencyKey },
-      select: { orderNumber: true, totalAmount: true },
+      select: { orderNumber: true, totalAmount: true, deliveryFee: true },
     });
   const existing = await replay();
-  if (existing) return { orderNumber: existing.orderNumber!, total: existing.totalAmount! };
+  if (existing) return { orderNumber: existing.orderNumber!, total: existing.totalAmount!, deliveryFee: existing.deliveryFee };
+
+  const { fee } = zoneForCity(input.city);
+  if (input.deliveryFee !== undefined && input.deliveryFee !== fee) throw new DeliveryFeeError(fee);
 
   try {
     return await prisma.$transaction(async (tx) => {
@@ -73,7 +85,7 @@ export async function placeOrder(input: z.output<typeof checkoutSchema>) {
         if (reserved.count !== 1) throw new CheckoutError('OUT_OF_STOCK', id);
       }
 
-      const total = lines.reduce((sum, [id, quantity]) => sum + prices.get(id)! * quantity, 0);
+      const total = lines.reduce((sum, [id, quantity]) => sum + prices.get(id)! * quantity, fee);
       const order = await tx.order.create({
         data: {
           orderNumber: orderNumber(),
@@ -82,6 +94,7 @@ export async function placeOrder(input: z.output<typeof checkoutSchema>) {
           productId: String(lines[0][0]),
           quantity: lines[0][1],
           totalAmount: total,
+          deliveryFee: fee,
           currency: 'MAD',
           paymentMethod: 'COD',
           paymentStatus: 'PENDING',
@@ -94,12 +107,12 @@ export async function placeOrder(input: z.output<typeof checkoutSchema>) {
         },
         select: { orderNumber: true },
       });
-      return { orderNumber: order.orderNumber!, total };
+      return { orderNumber: order.orderNumber!, total, deliveryFee: fee };
     });
   } catch (error) {
     // The same checkout sent twice at once: the second attempt returns the first order.
     const winner = error instanceof CheckoutError ? null : await replay();
-    if (winner) return { orderNumber: winner.orderNumber!, total: winner.totalAmount! };
+    if (winner) return { orderNumber: winner.orderNumber!, total: winner.totalAmount!, deliveryFee: winner.deliveryFee };
     throw error;
   }
 }
@@ -114,6 +127,7 @@ export async function findOrder({ orderNumber, phone }: z.output<typeof lookupSc
       status: true,
       paymentStatus: true,
       totalAmount: true,
+      deliveryFee: true,
       currency: true,
       shippingCity: true,
       trackingNumber: true,
@@ -128,6 +142,7 @@ export async function findOrder({ orderNumber, phone }: z.output<typeof lookupSc
     status: order.status,
     paymentStatus: order.paymentStatus,
     total: order.totalAmount,
+    deliveryFee: order.deliveryFee,
     currency: order.currency,
     city: order.shippingCity,
     trackingNumber: order.trackingNumber,
