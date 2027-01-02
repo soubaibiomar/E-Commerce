@@ -20,7 +20,7 @@ export default function Nav() {
   const overlay = path === '/';
   return (
     <header className={scrolled || menu || !overlay ? 'nav solid' : 'nav'} id="nav">
-      <Link className="brand" href="/"><img src="/showcase/logo.webp" alt="" width={44} height={44} />ZeyTech</Link>
+      <Link className="brand" href="/"><img src="/showcase/logo-s.webp" alt="" width={44} height={44} />ZeyTech</Link>
       <nav id="links" className={menu ? 'links open' : 'links'} aria-label="Main" onClick={() => setMenu(false)}>
         <a href="/#setup">Build a setup</a>
         <a href="/#catalogue">Catalogue</a>
@@ -28,7 +28,7 @@ export default function Nav() {
         <Link href="/orders">Your order</Link>
       </nav>
       <button className="menu" aria-expanded={menu} aria-controls="links" onClick={() => setMenu(!menu)}>{menu ? 'Close' : 'Menu'}</button>
-      <button className="bagbtn" onClick={open}>Bag {count}</button>
+      <button className="bagbtn" id="bag-button" onClick={open}>Bag {count}</button>
     </header>
   );
 }

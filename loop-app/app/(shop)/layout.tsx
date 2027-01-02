@@ -5,6 +5,8 @@ import '@fontsource-variable/reem-kufi/index.css';
 import './shop.css';
 import { BagProvider } from '@/components/shop/Bag';
 import Nav from '@/components/shop/Nav';
+import { TERMS } from '@/lib/shop/delivery';
+import { motionVars } from '@/lib/shop/motion';
 
 export const metadata: Metadata = {
   title: { default: 'ZeyTech | Electronics in Casablanca', template: '%s | ZeyTech' },
@@ -15,7 +17,7 @@ export const viewport: Viewport = { themeColor: '#0a1530' };
 
 export default function ShopLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="en">
+    <html lang="en" style={motionVars}>
       <body>
         <a className="skip" href="#main">Skip to content</a>
         <BagProvider>
@@ -33,6 +35,7 @@ export default function ShopLayout({ children }: { children: React.ReactNode }) 
               <a href="/#setup">Build a setup</a>
               <a href="/#catalogue">Catalogue</a>
               <a href="/orders">Follow an order</a>
+              <a href={`mailto:${TERMS.email}`}>Contact</a>
               <a href="/staff/login">Staff</a>
             </nav>
           </div>

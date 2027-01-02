@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
 import { mad } from '@/lib/shop/format';
+import { lookFor } from '@/lib/shop/showcase';
 import type { ShopProduct } from '@/lib/shop/catalog';
 import { AddButton } from './Bag';
 
@@ -61,6 +62,7 @@ export default function Assistant() {
               <div className="msg it2">{t.error ?? t.reply?.text ?? '…'} {t.reply?.kind === 'order' && <Link href="/orders">Your order</Link>}</div>
               {t.reply?.products.map((p) => (
                 <div className="prod" key={p.id}>
+                  {lookFor(p.id, p.category).small && <img src={lookFor(p.id, p.category).small} data-fly={p.id} alt="" style={{ height: 56 }} loading="lazy" />}
                   <div><Link href={`/products/${p.id}`}><bdi>{p.name}</bdi></Link><br /><bdi>{mad(p.price)}</bdi></div>
                   <AddButton id={p.id} stock={p.stock} name={p.name} />
                 </div>

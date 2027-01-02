@@ -3,7 +3,7 @@
 import { useState } from 'react';
 import { mad } from '@/lib/shop/format';
 
-interface Found { orderNumber: string; date: string; status: string; total: number; city: string | null; trackingNumber: string | null; items: { name: string; quantity: number; unitPrice: number }[] }
+interface Found { orderNumber: string; date: string; status: string; total: number; deliveryFee: number; city: string | null; trackingNumber: string | null; items: { name: string; quantity: number; unitPrice: number }[] }
 const STEPS = [['pending', 'Order received'], ['confirmed', 'Confirmed by the shop'], ['shipped', 'On its way']] as const;
 const ENDED: Record<string, string> = { cancelled: 'This order was cancelled.', refunded: 'This order was refunded.', pending_refund: 'A refund is being prepared.' };
 
@@ -42,7 +42,7 @@ export default function OrderLookup() {
           <p>{new Date(order.date).toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' })}{order.city && `, ${order.city}`}</p>
           {ENDED[order.status] ? <p style={{ marginTop: 16 }}>{ENDED[order.status]}</p> : <ol className="steps">{STEPS.map(([key, label], i) => <li key={key} className={i <= reached ? 'done' : undefined} aria-current={i === reached ? 'step' : undefined}>{label}</li>)}</ol>}
           {order.trackingNumber && <p style={{ marginTop: 16 }}>Tracking number: {order.trackingNumber}</p>}
-          <div style={{ marginTop: 20 }}>{order.items.map((i) => <div className="l" key={i.name}><span>{i.quantity} × {i.name}</span><span>{mad(i.unitPrice * i.quantity)}</span></div>)}</div>
+          <div style={{ marginTop: 20 }}>{order.items.map((i) => <div className="l" key={i.name}><span>{i.quantity} × {i.name}</span><span>{mad(i.unitPrice * i.quantity)}</span></div>)}{order.deliveryFee > 0 && <div className="l"><span>Delivery</span><span>{mad(order.deliveryFee)}</span></div>}</div>
           <div className="disp">{mad(order.total)}</div>
         </div>
       )}

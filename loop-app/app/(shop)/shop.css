@@ -1,4 +1,5 @@
-:root{--navy:#0a1530;--gold:#d3a84c;--silver:#cdd3de;--paper:#f6f7f9;--ease:cubic-bezier(.22,.8,.2,1)}
+:root{--navy:#0a1530;--gold:#d3a84c;--silver:#cdd3de;--paper:#f6f7f9}
+/* --ease and --t-* come from lib/shop/motion.ts */
 *{box-sizing:border-box;min-width:0}
 html{scroll-padding-top:72px}
 body{margin:0;color-scheme:light;background:var(--navy);color:var(--navy);font:16px/1.5 "Instrument Sans Variable",system-ui,sans-serif;overflow-x:clip}
@@ -8,16 +9,16 @@ h2{font-size:clamp(32px,4.4vw,52px)}
 button,input{font:inherit;color:inherit}
 button{cursor:pointer;background:none;border:0;padding:0}
 :focus-visible{outline:3px solid var(--gold);outline-offset:3px}
-.btn{min-height:48px;padding:0 24px;border-radius:99px;background:var(--navy);color:#fff;font-weight:600;transition:transform .16s var(--ease),background .16s}
+.btn{min-height:48px;padding:0 24px;border-radius:99px;background:var(--navy);color:#fff;font-weight:600;transition:transform var(--t-tap) var(--ease),background var(--t-tap)}
 .btn:hover{background:#1b2c5c}
 .btn:active{transform:scale(.97)}
-.round{width:48px;height:48px;border-radius:50%;border:1.5px solid currentColor;display:grid;place-items:center;transition:transform .16s var(--ease)}
+.round{width:48px;height:48px;border-radius:50%;border:1.5px solid currentColor;display:grid;place-items:center;transition:transform var(--t-tap) var(--ease)}
 .round:hover{transform:scale(1.07)}
 .round svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 .in{max-width:1240px;margin:auto;padding-inline:clamp(16px,4vw,40px)}
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
-.nav{position:fixed;inset:0 0 auto;z-index:20;display:flex;align-items:center;gap:28px;padding:12px clamp(16px,3vw,40px);color:#fff;transition:background .25s,color .25s}
+.nav{position:fixed;inset:0 0 auto;z-index:20;display:flex;align-items:center;gap:28px;padding:12px clamp(16px,3vw,40px);color:#fff;transition:background var(--t-feedback),color var(--t-feedback)}
 .nav.solid{background:var(--navy);color:#fff!important}
 .nav a{color:inherit;text-decoration:none;font-weight:500}
 .nav a:hover{text-decoration:underline;text-underline-offset:5px}
@@ -25,25 +26,33 @@ button{cursor:pointer;background:none;border:0;padding:0}
 .brand img{width:44px;height:44px;object-fit:contain}
 .bagbtn{min-height:44px;padding:0 18px;border-radius:99px;background:#fff;color:var(--navy);font-weight:600}
 @media(max-width:700px){.nav .l{display:none}}
-.hero{position:relative;height:100svh;min-height:620px;overflow:hidden;background:#101d3f;color:#fff;isolation:isolate;transition:color .4s}
+.hero{position:relative;height:100svh;min-height:620px;overflow:hidden;background:#101d3f;color:#fff;isolation:isolate;transition:color var(--t-tap)}
 .plaster{position:absolute;inset:0;z-index:-3;background:radial-gradient(60% 70% at 22% 8%,#3a4c7c 0,transparent 70%),radial-gradient(50% 60% at 88% 30%,#26376a 0,transparent 70%),linear-gradient(#16244c,#0a1530)}
 .tint{position:absolute;inset:0;z-index:-2;clip-path:circle(0 at 50% 50%)}
 .word{position:absolute;inset:0;z-index:-1;display:grid;place-items:center;font:700 min(31vw,66vh)/1 "Reem Kufi Variable",sans-serif;opacity:0;pointer-events:none;white-space:nowrap}
 .wall{position:absolute;inset:0;transform-origin:0 0;display:grid;grid-template:repeat(2,1fr)/repeat(3,1fr);gap:0 3vw;padding:clamp(130px,21vh,190px) clamp(20px,7vw,120px) 64px}
 .it{position:relative;display:flex;align-items:flex-end;justify-content:center;padding-bottom:16px;height:100%}
-.it img{display:block;max-width:82%;max-height:min(25vh,240px);object-fit:contain;transition:translate .35s var(--ease);filter:drop-shadow(0 10px 9px #0008)}
-.it::before{content:"";position:absolute;inset:auto 6% 8px;height:7px;border-radius:2px;background:linear-gradient(#e6ebf5,#7f8cab);transition:background .25s,box-shadow .25s}
-.it::after{content:"";position:absolute;inset:auto 6% -36px;height:44px;background:linear-gradient(#0007,transparent);transition:background .25s;z-index:-1}
+.it img{display:block;max-width:82%;max-height:min(25vh,240px);object-fit:contain;transition:translate var(--t-feedback) var(--ease);filter:drop-shadow(0 10px 9px #0008)}
+.it::before{content:"";position:absolute;inset:auto 6% 8px;height:7px;border-radius:2px;background:linear-gradient(#e6ebf5,#7f8cab);transition:background var(--t-feedback),box-shadow var(--t-feedback)}
+.it::after{content:"";position:absolute;inset:auto 6% -36px;height:44px;background:linear-gradient(#0007,transparent);transition:background var(--t-feedback);z-index:-1}
 .it:hover::before,.it:focus-visible::before,.it.on::before{background:#fff3d2;box-shadow:0 0 18px 3px var(--gold)}
 .it:hover::after,.it.on::after{background:linear-gradient(#d3a84caa,transparent)}
 .it:hover img{translate:0 -7px}
 .it.on img{translate:0 0}
+.it img{animation:drop .4s var(--ease)}
+@keyframes drop{from{transform:translateY(-18px)}}
+.tag{position:absolute;top:calc(100% - 2px);inset-inline:0;display:flex;gap:2px 10px;justify-content:center;flex-wrap:wrap;font-size:15px;line-height:1.25;font-weight:600;color:#fff;text-align:center;pointer-events:none}
+.tag b{font-weight:500;color:var(--silver)}
+.near .tag{visibility:hidden}
+@media(hover:hover) and (min-width:801px){.tag{opacity:0;transition:opacity var(--t-tap)}
+.it:hover .tag,.it:focus-visible .tag{opacity:1}}
 .intro{position:absolute;inset:84px clamp(20px,7vw,120px) auto;display:flex;justify-content:space-between;align-items:end;gap:24px;pointer-events:none}
 .intro h1{font-size:clamp(32px,4.2vw,52px);max-width:14ch}
 .intro p{max-width:30ch}
+.intro .btn{pointer-events:auto;margin-top:14px}
 .panel{position:absolute;inset:0;padding:96px clamp(20px,5vw,72px) 32px;pointer-events:none;visibility:hidden;opacity:0;display:grid;grid-template:auto 1fr auto/minmax(0,1fr) 270px;gap:16px}
 .panel button{pointer-events:auto}
-.pn h2{max-width:10ch}
+.pn h2{max-width:min(12ch,34vw);font-size:clamp(28px,3.4vw,52px);overflow-wrap:break-word}
 .pn p{margin-top:12px;max-width:32ch}
 .buy{justify-self:end;width:100%}
 .buy .disp{font-size:34px}
@@ -56,19 +65,23 @@ button{cursor:pointer;background:none;border:0;padding:0}
 .ctl{grid-row:3;grid-column:1/-1;display:flex;gap:12px;align-items:center;justify-content:center}
 .ctl .back{margin-inline-end:auto;min-height:48px;font-weight:600;text-decoration:underline;text-underline-offset:5px}
 .ctl .cnt{margin-inline-start:auto;font-size:14px;min-width:70px;text-align:end}
-@media(max-width:800px){.wall{grid-template:repeat(3,1fr)/repeat(2,1fr);padding:190px 16px 48px;gap:0 12px}
-.it img{max-height:17vh}
+@media(max-width:800px){.hero{min-height:720px}
+.wall{grid-template:repeat(3,1fr)/repeat(2,1fr);padding:286px 16px 58px;gap:44px 12px}
+.it{min-height:0}
+.it img{max-height:min(17vh,100%)}
+.tag{display:block;font-size:14px}
+.tag b{display:block}
 .intro{display:block;inset-inline:20px}
 .intro p{margin-top:8px}
 .panel{grid-template:auto 1fr auto auto/minmax(0,1fr);padding:80px 20px 20px;gap:10px}
-.pn h2{font-size:30px;max-width:none}
+.pn h2{font-size:clamp(26px,8vw,30px);max-width:none}
 .pn p{margin-top:6px}
 .buy{grid-row:3}
 .buy dl div:nth-child(n+2){display:none}
 .buy dl{margin:6px 0 10px}
 .buy .disp{font-size:28px}
 .ctl{grid-row:4}}
-.sound{background:var(--silver);height:320vh;position:relative}
+.sound{background:var(--silver);height:230vh;position:relative}
 .stick{position:sticky;top:0;height:100svh;min-height:600px;overflow:hidden;display:grid;place-items:center}
 .stick .ar{position:absolute;font:700 min(60vw,90vh)/1 "Reem Kufi Variable",sans-serif;color:#fff;opacity:.55}
 .stick img{position:relative;height:min(62vh,600px);max-width:72vw;object-fit:contain;filter:drop-shadow(0 30px 26px #0a153055)}
@@ -78,14 +91,15 @@ button{cursor:pointer;background:none;border:0;padding:0}
 .f0{inset:18% auto auto 6%}
 .f1{inset:38% 5% auto auto}
 .f2{inset:auto auto 12% 6%}
-@media(max-width:800px){.stick img{height:42vh}
-.f0,.f1,.f2{inset:auto 20px 7% 20px;width:auto}
-.f0{inset:88px 20px auto}}
-@media(prefers-reduced-motion:reduce){.sound{height:auto}
-.stick{position:relative;height:auto;display:block;padding:80px 20px}
-.stick .ar{display:none}
-.fact{position:static;margin:24px auto}
-.stick img{display:block;margin:auto}}
+.skipstory{position:absolute;z-index:2;right:clamp(16px,3vw,40px);top:88px;min-height:44px;display:flex;align-items:center;padding:0 20px;border-radius:99px;border:1.5px solid var(--navy);color:var(--navy);font-weight:600;text-decoration:none}
+.skipstory:hover{background:var(--navy);color:#fff}
+@media(max-width:800px),(prefers-reduced-motion:reduce){.sound{height:auto}
+.stick{position:relative;height:auto;min-height:0;display:block;padding:72px 20px}
+.stick .ar{inset:120px 0 auto;text-align:center}
+.skipstory{display:none}
+.fact{position:relative;inset:auto;width:100%;max-width:520px;margin:0 auto 32px}
+.fact.f2{margin-bottom:0}
+.stick img{display:block;margin:0 auto 32px;height:auto;max-height:46vh;width:auto}}
 .setup{background:#fff;padding:96px 0 72px;overflow:hidden}
 .setup .top{display:flex;justify-content:space-between;align-items:end;gap:24px;flex-wrap:wrap}
 .setup .top p{max-width:42ch;margin-top:12px}
@@ -106,7 +120,7 @@ button{cursor:pointer;background:none;border:0;padding:0}
 .tools button{min-height:48px;padding:0 18px;border-radius:99px;font-weight:600}
 .tools button[aria-pressed=true]{background:var(--navy);color:#fff}
 .tools button:hover:not([aria-pressed=true]){background:#e2e6ee}
-.row{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:8px 28px;align-items:center;border-top:1.5px solid #c3cad8;padding:12px 0;transition:background .18s,padding .25s var(--ease)}
+.row{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:8px 28px;align-items:center;border-top:1.5px solid #c3cad8;padding:12px 0;transition:background var(--t-feedback),padding var(--t-feedback) var(--ease)}
 .row b{font:600 clamp(17px,2vw,24px)/1.2 "Anybody Variable",sans-serif}
 .row .p{font-weight:600;white-space:nowrap;text-align:end}
 .row s{font-weight:400;color:#57617a;margin-inline-end:10px}
@@ -139,7 +153,7 @@ footer nav{display:flex;gap:24px;flex-wrap:wrap}
 footer a{color:#fff}
 @media(max-width:800px){.ask .in{grid-template-columns:minmax(0,1fr)}}
 dialog{border:0;margin:0 0 0 auto;height:100dvh;max-height:none;width:min(440px,100vw);max-width:none;padding:24px;background:#fff;color:var(--navy)}
-dialog[open]{display:flex;flex-direction:column;animation:sl .3s var(--ease)}
+dialog[open]{display:flex;flex-direction:column;animation:sl var(--t-panel) var(--ease)}
 @keyframes sl{from{transform:translateX(60px);opacity:0}}
 dialog::backdrop{background:#0a1530aa}
 .dh{display:flex;justify-content:space-between;align-items:center}
@@ -150,8 +164,34 @@ dialog::backdrop{background:#0a1530aa}
 .ln button{width:44px;height:44px;border-radius:50%;border:1.5px solid var(--navy);font-size:20px}
 .sum{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:12px}
 .sum .disp{font-size:30px}
-.toast{position:fixed;z-index:30;left:50%;top:84px;translate:-50% -180px;background:#fff;color:var(--navy);font-weight:600;padding:14px 24px;border-radius:99px;box-shadow:0 8px 30px #0006;transition:translate .3s var(--ease);visibility:hidden;max-width:92vw}
+.toast{position:fixed;z-index:30;left:50%;top:84px;translate:-50% -180px;background:#fff;color:var(--navy);font-weight:600;padding:14px 24px;border-radius:99px;box-shadow:0 8px 30px #0006;transition:translate var(--t-panel) var(--ease);visibility:hidden;max-width:92vw}
 .toast.s{translate:-50% 0;visibility:visible}
+/* Bag: flying picture, "added" panel, delivery zones */
+.gold{background:var(--gold);color:var(--navy)}
+.gold:hover{background:#e2bb66}
+.plainbtn{min-height:44px;font-weight:600;text-decoration:underline;text-underline-offset:5px}
+.flying{position:fixed!important;z-index:50;margin:0!important;max-width:none!important;max-height:none!important;pointer-events:none;object-fit:contain;translate:none!important;animation:none!important;will-change:transform}
+.th{width:72px;height:56px;border-radius:12px;display:grid;place-items:center;overflow:hidden;font:700 20px "Reem Kufi Variable",sans-serif}
+.th img{max-width:58px;max-height:48px}
+.added{position:fixed;z-index:18;left:24px;bottom:96px;width:372px;display:grid;grid-template-columns:72px 1fr 44px;gap:12px;align-items:center;background:#fff;color:var(--navy);border-radius:20px;padding:14px 14px 10px;box-shadow:0 10px 40px #0a153066;animation:up var(--t-panel) var(--ease)}
+@keyframes up{from{transform:translateY(14px);opacity:0}}
+.added .what b{display:block;line-height:1.3}
+.added .x{width:44px;height:44px;display:grid;place-items:center;align-self:start}
+.added .x svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round}
+.added .sub{grid-column:1/-1;display:flex;justify-content:space-between;border-top:1.5px solid #d5dae4;padding-top:10px}
+.added .acts{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:4px 10px}
+.added .acts .btn{flex:1 1 110px;min-height:46px;padding:0 14px}
+.added .acts .plainbtn{flex:1 0 100%}
+@media(max-width:800px){.added{left:12px;right:12px;width:auto;bottom:12px}
+.added.top{top:72px;bottom:auto}
+main:has(.buybar)~.added.bottom{bottom:82px}}
+.zones{border:0;border-top:1.5px solid #d5dae4;margin:0;padding:14px 0 0}
+.zones legend{float:left;width:100%;font-weight:600;padding:0 0 4px}
+.zones label{clear:both;display:flex;gap:12px;align-items:center;min-height:56px;cursor:pointer}
+.zones label span{flex:1}
+.zones input{width:22px;height:22px;accent-color:var(--navy)}
+.sum.small{margin-bottom:6px}
+.demo{display:block;font-size:14px;color:#57617a;margin-top:10px}
 /* Pages and controls added for the real shop */
 .btn:disabled{opacity:.45;cursor:not-allowed}
 a.btn{display:inline-flex;align-items:center;justify-content:center;text-decoration:none}
@@ -159,8 +199,17 @@ a.btn{display:inline-flex;align-items:center;justify-content:center;text-decorat
 .skip:focus{translate:0 0}
 .more2{display:block;margin-top:12px;text-align:center;font-weight:600;color:inherit;text-underline-offset:5px}
 .row{grid-template-columns:72px minmax(0,1fr) auto auto auto}
-.row .th{width:72px;height:56px;border-radius:12px;display:grid;place-items:center;font:700 20px "Reem Kufi Variable",sans-serif}
-.row .th img{max-width:58px;max-height:48px}
+
+.find{position:relative;flex:1 1 220px}
+.tools .find input{width:100%}
+.find ul{position:absolute;z-index:12;top:calc(100% + 6px);left:0;width:max(100%,min(440px,calc(100vw - 32px)));margin:0;padding:6px;list-style:none;background:#fff;border-radius:20px;box-shadow:0 12px 40px #0a153040}
+.find li{display:flex;align-items:center;gap:12px;padding:6px 10px 6px 6px;border-radius:14px;cursor:pointer}
+.find li span:not(.th){flex:1;line-height:1.3}
+.find li b{white-space:nowrap}
+.find li:hover{background:#e9edf4}
+.find li[aria-selected=true]{background:var(--gold)}
+.none h3{margin:28px 0 12px;font-size:20px}
+.none .tools{margin:0}
 .row b a{color:inherit;text-decoration:none}
 .row b a:hover{text-decoration:underline;text-underline-offset:4px}
 .row .st{display:block;font:500 15px "Instrument Sans Variable",sans-serif;margin-top:3px}
@@ -174,21 +223,70 @@ a.btn{display:inline-flex;align-items:center;justify-content:center;text-decorat
 .cbar{position:sticky;bottom:16px;z-index:10;display:flex;align-items:center;gap:16px;justify-content:space-between;background:var(--navy);color:#fff;border-radius:99px;padding:8px 8px 8px 24px;margin-top:20px}
 .cbar .btn{background:var(--gold);color:var(--navy)}
 .stock{font-weight:600;margin:10px 0}
-.pd{position:relative;min-height:min(860px,100svh);overflow:hidden;isolation:isolate;padding:110px clamp(20px,5vw,72px) 48px;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.25fr) 280px;gap:24px;align-items:center}
-.pd .wd{position:absolute;inset:0;z-index:-1;display:grid;place-items:center;font:700 min(31vw,66vh)/1 "Reem Kufi Variable",sans-serif;opacity:.2}
-.pd h1{font-size:clamp(28px,3vw,44px);overflow-wrap:break-word}
-.pd .d{margin-top:16px;max-width:42ch}
-.pd figure{margin:0;display:grid;justify-items:center}
-.pd figure img{max-width:100%;max-height:56vh;filter:drop-shadow(0 20px 18px #0006)}
-.pd figure::after{content:"";width:88%;height:9px;border-radius:2px;background:#fff3d2;box-shadow:0 0 26px 5px var(--gold)}
-.pd figcaption{padding:30vh 0 24px;font-weight:600}
-.pd .side .disp{font-size:34px}
-.pd .side .btn{width:100%}
+.crumb{background:var(--paper);padding:88px clamp(16px,4vw,40px) 14px}
+.crumb ol{max-width:1360px;margin:auto;padding:0;list-style:none;display:flex;flex-wrap:wrap;gap:2px 10px;font-size:15px;align-items:baseline}
+.crumb li+li::before{content:"/";margin-inline-end:10px;color:#57617a}
+.crumb a{color:inherit;display:inline-block;padding:4px 0}
+.pd{background:var(--paper);padding:0 clamp(16px,4vw,40px) 64px;max-width:1440px;margin:auto;display:grid;grid-template-columns:minmax(0,1.3fr) minmax(320px,1fr);gap:clamp(24px,4vw,64px);align-items:start}
+main:has(.pd){background:var(--paper)}
+.gal{position:relative;isolation:isolate;overflow:hidden;border-radius:28px;display:grid;grid-template-rows:1fr auto auto;min-height:min(720px,calc(100svh - 150px))}
+.gal .wd{position:absolute;inset:0;z-index:-1;display:grid;place-items:center;font:700 min(19vw,40vh)/1 "Reem Kufi Variable",sans-serif;opacity:.2;white-space:nowrap}
+.gal .faint{opacity:.07}
+.stage{display:grid;place-items:center;align-content:center;padding:36px 28px 8px;min-height:0}
+.shot{position:relative;--h:min(480px,54vh);width:min(100%,calc(var(--h)*var(--r)))}
+.shot img{display:block;width:100%;height:100%;object-fit:contain;filter:drop-shadow(0 20px 18px #0006)}
+.spot{position:absolute;translate:-50% -50%;min-height:44px;white-space:nowrap;font-size:15px;font-weight:600;color:var(--navy);padding:0 14px;background:#fffffff2;border-radius:99px;box-shadow:0 2px 10px #0a153040;transition:background var(--t-tap)}
+.spot[aria-expanded=true]{background:var(--gold)}
+.spottext{padding:10px 24px;text-align:center;min-height:68px;display:grid;place-items:center;font-weight:600}
+.soon{display:flex;align-items:center;gap:12px;margin:20px 0;padding:8px 20px 8px 8px;border-radius:20px;background:#fff;color:var(--navy);font-weight:600}
+.close{width:min(100%,520px);aspect-ratio:1;max-height:54vh;border-radius:20px;background-size:230%;background-repeat:no-repeat}
+.scale{margin:0;width:100%;text-align:center}
+.scale svg{width:100%;max-height:50vh}
+.scale figcaption{margin-top:8px;font-weight:600}
+.thumbs{display:flex;gap:10px;justify-content:center;padding:6px 16px 20px}
+.thumbs button{width:92px;padding:8px 6px;border-radius:16px;background:#fff;color:var(--navy);font-size:14px;font-weight:600;display:grid;justify-items:center;gap:4px;border:3px solid transparent}
+.thumbs button[aria-pressed=true]{border-color:var(--navy);outline:2px solid #fff}
+.thumbs :is(img,i,svg,span){height:46px;max-width:72px;object-fit:contain}
+.thumbs i{width:60px;border-radius:8px;background-size:230%}
+.thumbs svg{fill:none;stroke:currentColor;stroke-width:1.5}
+.thumbs span{font:700 24px/46px "Reem Kufi Variable",sans-serif}
+.pd h1{font-size:clamp(25px,2.4vw,36px);overflow-wrap:anywhere}
+.price{margin-top:16px;display:flex;flex-wrap:wrap;gap:4px 14px;align-items:baseline}
+.price .disp{font-size:34px}
+.pd .stock{margin:6px 0 16px}
+.pd dl{margin:0}
+.pd dt{font-size:14px;color:#57617a}
+.pd dd{margin:0;font-weight:600}
+.keys{display:grid;grid-template-columns:1fr 1fr;gap:12px 20px;padding:16px 0;border-top:1.5px solid #c3cad8}
+.terms{border-top:1.5px solid #c3cad8}
+.terms>div{display:grid;grid-template-columns:84px 1fr;gap:12px;padding:12px 0;border-bottom:1.5px solid #c3cad8;align-items:baseline}
+.terms dd{display:grid;gap:8px;font-weight:500}
+.pd .side .btn{width:100%;margin-top:16px;min-height:54px}
+.cod{margin-top:10px;text-align:center}
 .buybar{display:none}
 .sheet{background:#fff;padding:80px 0}
-.sheet dl{margin:28px 0 0;columns:2;column-gap:56px}
-.sheet dl div{break-inside:avoid;border-top:1.5px solid #d5dae4;padding:14px 0}
-.sheet dt{font-size:15px;color:#57617a;text-transform:capitalize}
+.sheet .about{margin-top:16px;max-width:68ch}
+.groups{margin-top:36px;display:grid;grid-template-columns:1fr 1fr;gap:36px 56px;align-items:start}
+.groups h3{font-size:20px;margin-bottom:10px}
+.sheet dl{margin:0}
+.sheet dl div{border-top:1.5px solid #d5dae4;padding:12px 0}
+.sheet dt{font-size:15px;color:#57617a}
+.faq{background:var(--paper);padding:80px 0}
+.faq h2{margin-bottom:24px}
+.faq details{border-top:1.5px solid #c3cad8;max-width:820px}
+.faq summary{min-height:56px;display:flex;align-items:center;justify-content:space-between;gap:16px;font-weight:600;font-size:18px;cursor:pointer;list-style:none}
+.faq summary::-webkit-details-marker{display:none}
+.faq summary::after{content:"+";font-size:26px;font-weight:400}
+.faq details[open] summary::after{content:"−"}
+.faq details p{padding-bottom:18px;max-width:64ch}
+.faq a,.how a{color:inherit;font-weight:600;text-underline-offset:4px}
+.how{background:#fff;padding:96px 0}
+.how ol{list-style:none;counter-reset:n;margin:32px 0;padding:0;display:grid;grid-template-columns:repeat(3,1fr);gap:24px 40px}
+.how li{counter-increment:n;border-top:3px solid var(--gold);padding-top:16px}
+.how li::before{content:counter(n);font:750 32px/1 "Anybody Variable",sans-serif}
+.how h3{font-size:20px;margin:10px 0 4px}
+@media(max-width:800px){.how{padding:72px 0}
+.how ol{grid-template-columns:1fr}}
 .sheet dd{margin:2px 0 0;font-weight:600}
 .page{background:var(--paper);min-height:80svh;padding:130px 0 90px}
 .page h1{font-size:clamp(32px,4.4vw,52px)}
@@ -229,10 +327,12 @@ a.btn{display:inline-flex;align-items:center;justify-content:center;text-decorat
 .links.open a{padding:14px 0;border-top:1px solid #ffffff30;font-size:18px}
 }
 @media(max-width:900px){
-.pd{grid-template-columns:minmax(0,1fr);align-content:start}
-.pd figure img{max-height:34vh}
-.pd figcaption{padding:12vh 0 20px}
-.sheet dl{columns:1}
+.pd{grid-template-columns:minmax(0,1fr);padding-bottom:40px}
+.gal{min-height:0;border-radius:22px}
+.stage{padding:24px 12px 4px}
+.shot{--h:min(300px,38vh)}
+.spot{font-size:14px;padding:0 10px}
+.groups{grid-template-columns:minmax(0,1fr)}
 .two{grid-template-columns:minmax(0,1fr)}
 .buybar{position:sticky;bottom:0;z-index:15;display:flex;align-items:center;justify-content:space-between;gap:16px;background:#fff;padding:10px 20px;border-top:1.5px solid #c3cad8}
 .buybar b{font-size:18px}

@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import gsap from 'gsap';
 import { mad } from '@/lib/shop/format';
+import { EASE, MOTION, reducedMotion } from '@/lib/shop/motion';
 import { useBag } from './Bag';
 import type { WallItem } from './Wall';
 
@@ -39,8 +40,8 @@ export default function SetupRing({ items }: { items: WallItem[] }) {
   const settle = useCallback((angle: number) => {
     gsap.to(turn.current, {
       angle: Math.round(angle / slice) * slice,
-      duration: window.matchMedia('(prefers-reduced-motion:reduce)').matches ? 0 : 0.7,
-      ease: 'power3.out',
+      duration: reducedMotion() ? 0 : MOTION.step,
+      ease: EASE.move,
       onUpdate: place,
       onComplete: place,
       overwrite: true,
@@ -96,6 +97,8 @@ export default function SetupRing({ items }: { items: WallItem[] }) {
         {items.map((p, i) => (
           <button
             key={p.id}
+            // The two arrow buttons do the same from the keyboard, and these overlap at the back.
+            tabIndex={-1}
             className={chosen.includes(p.id) ? 'in2' : undefined}
             aria-label={`Bring ${p.title} to the front`}
             onClick={() => {
@@ -105,7 +108,7 @@ export default function SetupRing({ items }: { items: WallItem[] }) {
               rotate(by);
             }}
           >
-            <img src={p.look.image} alt="" draggable={false} />
+            <img src={p.look.image} data-fly={p.id} alt="" draggable={false} loading="lazy" />
           </button>
         ))}
       </div>
@@ -116,7 +119,7 @@ export default function SetupRing({ items }: { items: WallItem[] }) {
         <button className="btn" disabled={item.stock < 1} onClick={() => setChosen((old) => (inSetup ? old.filter((id) => id !== item.id) : [...old, item.id]))}>
           {item.stock < 1 ? 'Sold out' : inSetup ? 'Remove from setup' : 'Add to setup'}
         </button>
-        <button className="btn" style={{ background: 'var(--gold)', color: 'var(--navy)' }} disabled={!chosen.length} onClick={() => add(chosen)}>Send set to bag</button>
+        <button className="btn" style={{ background: 'var(--gold)', color: 'var(--navy)' }} disabled={!chosen.length} onClick={(e) => add(chosen, e.currentTarget, e.detail === 0)}>Send set to bag</button>
       </div>
     </section>
   );

@@ -1,5 +1,6 @@
 import Assistant from '@/components/shop/Assistant';
 import Catalogue from '@/components/shop/Catalogue';
+import HowItWorks from '@/components/shop/HowItWorks';
 import SetupRing from '@/components/shop/SetupRing';
 import SoundStory from '@/components/shop/SoundStory';
 import Wall, { type WallItem } from '@/components/shop/Wall';
@@ -24,6 +25,7 @@ export default async function HomePage() {
       {headphones && <SoundStory id={19} price={headphones.price} />}
       {wall.length > 0 && <SetupRing items={wall} />}
       <Catalogue products={products} />
+      <HowItWorks />
       <Assistant />
     </>
   );
